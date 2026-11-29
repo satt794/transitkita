@@ -10,7 +10,7 @@
     <img alt="Release" src="https://img.shields.io/badge/Release-V1%20candidate-64748b" />
   </p>
   <p><a href="https://transitkita-b9m4.vercel.app/"><strong>Live demo</strong></a> · <a href="https://transitkita-ebon.vercel.app/docs">API documentation</a> · <a href="https://github.com/satt794/transitkita/actions">CI results</a></p>
-  <p><a href="#fitur-utama">Fitur</a> · <a href="#arsitektur">Arsitektur</a> · <a href="#menjalankan-secara-lokal">Instalasi</a> · <a href="#dokumentasi-api">API</a> · <a href="#pengujian-dan-status-rilis">Quality assurance</a> · <a href="#deployment">Deployment</a></p>
+  <p><a href="#fitur-utama">Fitur</a> · <a href="#arsitektur">Arsitektur</a> · <a href="#menjalankan-secara-lokal">Instalasi</a> · <a href="#dokumentasi-api">API</a> · <a href="#pengujian-dan-status-rilis">Quality assurance</a> · <a href="#deployment">Deployment</a> · <a href="#material-ai-assistance">AI disclosure</a></p>
 </div>
 
 ---
@@ -315,7 +315,7 @@ TransitKita dikembangkan dengan bantuan alat AI sebagai pendamping proses pengem
 
 | Alat | Penggunaan yang diungkapkan |
 | --- | --- |
-| **ChatGPT (OpenAI)** | Brainstorming, perancangan UI/UX, pengembangan dan refactoring frontend/backend, integrasi API dan data, debugging, penambahan tes regresi, analisis hasil CI, audit teknis, bantuan deployment GitHub/Vercel, serta penyusunan dan revisi dokumentasi/proposal. |
+| **ChatGPT (OpenAI)** | Brainstorming, perancangan UI/UX, pengembangan dan refactoring frontend/backend, integrasi API dan data, debugging, penambahan tes regresi, analisis hasil CI, audit teknis, bantuan deployment GitHub/Vercel, serta penyusunan dan revisi dokumentasi/proposal, termasuk penyelarasan proposal semifinal STACK 2026 dengan source code, deployment, dan hasil CI aktual. |
 | Claude (Anthropic) | Menurut disclosure proposal tim: review repository, drafting proposal, bantuan pengembangan dan debugging. |
 | Gemini (Google) | Menurut disclosure proposal tim: ideasi dan brainstorming. |
 
