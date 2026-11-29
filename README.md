@@ -1,341 +1,311 @@
-# 🚆🚌 Bekasi Transit Hub — Platform Transportasi Publik All-in-One KRL & Transjakarta Se-Jabodetabek
-
-> Dashboard web fullstack multi-modal terintegrasi (*All-in-One*) untuk kawasan Bekasi & Aglomerasi Jabodetabek: menggabungkan pemantauan real-time KRL Commuter Line dengan nomor peron/jalur stasiun, seluruh 14 koridor utama BRT Transjakarta, serta jaringan bus perbatasan Bogor, Depok, dan Tangerang. Dilengkapi backend scraper real-time berbasis Python (FastAPI) dan antarmuka modern Next.js 16.
-
----
-
-## 📋 Daftar Isi
-
-- [Tentang Proyek](#-tentang-proyek)
-- [Arsitektur Sistem](#-arsitektur-sistem)
-- [Fitur Utama](#-fitur-utama)
-- [Integrasi Antarmoda KRL + Transjakarta Se-Jabodetabek](#-integrasi-antarmoda-krl--transjakarta-se-jabodetabek)
-- [Struktur Direktori](#-struktur-direktori)
-- [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-- [Panduan Menjalankan di Lokal](#-panduan-menjalankan-di-lokal)
-  - [1. Prasyarat](#1-prasyarat)
-  - [2. Menjalankan Backend (Python / FastAPI)](#2-menjalankan-backend-python--fastapi)
-  - [3. Menjalankan Frontend (Next.js 16)](#3-menjalankan-frontend-nextjs-16)
-- [CLI Scraper & Snapshot Offline](#-cli-scraper--snapshot-offline)
-- [Dokumentasi REST API](#-dokumentasi-rest-api)
-- [Pengujian & Kualitas Kode](#-pengujian--kualitas-kode)
-- [Panduan Upload ke GitHub](#-panduan-upload-ke-github)
-- [Panduan Deployment](#-panduan-deployment)
-- [Lisensi & Atribusi Data](#-lisensi--atribusi-data)
+<div align="center">
+  <img src="web/public/transitkita.svg" alt="Logo TransitKita" width="88" />
+  <h1>TransitKita</h1>
+  <p><strong>Perjalanan Jabodetabek, lebih mudah dipahami.</strong></p>
+  <p>Platform informasi transportasi publik dan perencanaan perjalanan untuk komuter serta pengguna yang belum familiar dengan jaringan transportasi Jabodetabek.</p>
+  <p>
+    <img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-171717?logo=nextdotjs" />
+    <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" />
+    <img alt="Release" src="https://img.shields.io/badge/Release-V1%20candidate-64748b" />
+  </p>
+  <p><a href="#fitur-utama">Fitur</a> · <a href="#arsitektur">Arsitektur</a> · <a href="#menjalankan-secara-lokal">Instalasi</a> · <a href="#dokumentasi-api">API</a> · <a href="#pengujian-dan-status-rilis">Quality assurance</a> · <a href="#deployment">Deployment</a></p>
+</div>
 
 ---
 
-## 💡 Tentang Proyek
+## Tentang TransitKita
 
-Bekasi dan kawasan Bodetabek merupakan wilayah aglomerasi komuter terpadat dengan mobilitas harian jutaan jiwa menuju Jakarta. Banyak komuter tidak hanya mengandalkan kereta KRL saja, namun sering kali harus melanjutkan perjalanan menggunakan bus Transjakarta atau bus kota Trans Patriot.
+Memahami transportasi umum di Jabodetabek bukan hanya soal mengetahui jadwal kereta. Pengguna juga perlu mengenali nama stasiun, arah perjalanan, pilihan moda, titik perpindahan, perkiraan biaya, serta lokasi halte atau tempat penjemputan setelah tiba.
 
-Jika hanya mengandalkan aplikasi kereta konvensional, penumpang kesulitan mengetahui informasi **peron keberangkatan stasiun** serta koneksi halte bus terdekat saat turun di peron. **Bekasi Transit Hub** menyatukan ekosistem tersebut ke dalam satu dasbor (*All-in-One Transit Platform*):
-1. **Multi-Modal Antarmoda Se-Jabodetabek**: Jadwal KRL Commuter Line langsung terhubung dengan integrasi halte Transjakarta, seluruh 14 koridor utama BRT DKI Jakarta, bus perbatasan (Bekasi, Depok, Bogor, Tangerang), estimasi jalan kaki, dan panduan transfer fisik (seperti Skybridge Cakung dan Pintu Selatan Stasiun Bekasi).
-2. **Nomor Peron/Jalur Real-Time**: Memberikan kejelasan nomor peron (Peron 1, 2, 3, 4) untuk tiap kereta yang akan tiba beserta ringkasan denah peron stasiun aktif.
-3. **Memiliki Ketahanan Tinggi (*High Availability*)**: Menggunakan rantai penyedia data (*multi-tier fallback*) — mulai dari mirror publik Comuline, API resmi KAI Commuter, hingga *local disk snapshot* jika seluruh jaringan eksternal bermasalah.
-4. **Berorientasi pada Penumpang**: Jadwal dipisahkan secara tegas berdasarkan arah perjalanan (**Arah Jakarta** vs **Arah Cikarang**), dilengkapi hitung mundur (*countdown*) real-time, waktu tempuh nyata, dan rute pemberhentian KA.
-5. **Desain Anti "AI-Slope"**: Mengadopsi bahasa visual papan informasi stasiun (*transit signage*) dengan tipografi proporsional, grid presisi, token warna resmi KRL Cikarang (`#0084D8`), dan transisi tema gelap/terang tanpa distorsi visual.
+TransitKita dikembangkan untuk menyatukan informasi tersebut dalam satu antarmuka yang sederhana. Fokus utamanya adalah membantu pengguna baru, pendatang, mahasiswa, dan komuter mengambil keputusan perjalanan dengan lebih percaya diri tanpa harus membuka banyak layanan sekaligus.
 
----
+**Tujuan produk:**
+- Mempermudah pencarian perjalanan dengan KRL, MRT, LRT, dan informasi bus Transjakarta.
+- Menyediakan informasi yang berguna sebelum, selama, dan setelah perjalanan.
+- Menampilkan asal data, estimasi, dan keterbatasan secara transparan; tidak mengklaim jadwal atau tarif yang belum terverifikasi.
+- Mengutamakan pengalaman mobile-first, aksesibilitas, dan ketahanan saat sumber eksternal tidak tersedia.
 
-## 🏛️ Arsitektur Sistem
+TransitKita adalah proyek independen, bukan aplikasi resmi operator transportasi.
+
+## Fitur utama
+
+| Modul | Kemampuan |
+| --- | --- |
+| Perencana perjalanan | Pencarian stasiun asal/tujuan, saran nama stasiun, rute KRL, rekomendasi antarmoda kereta dan panduan transit. |
+| KRL Commuter Line | Papan keberangkatan, jadwal, detail pemberhentian, dan estimasi berdasarkan data penyedia; snapshot lokal sebagai cadangan. |
+| Transjakarta | Direktori rute, pencarian halte, pencarian bus langsung dan alternatif perpindahan berdasarkan topologi GTFS. |
+| MRT Jakarta | Panduan operasi serta jadwal Ratangga pertama dan terakhir dari snapshot operator; 12 stasiun terverifikasi dan Bundaran HI ditandai belum tersedia. |
+| LRT Jabodebek | Jadwal dari sumber operator, pilihan stasiun dan informasi tarif. |
+| Transportasi sekitar | GPS atau koordinat manual, pencarian stasiun/halte/patokan dalam radius 500 meter, peta lokasi dan tautan navigasi. |
+| Tarif & saldo | Estimasi biaya, pencatatan saldo awal, perjalanan, top up, koreksi, dan kalkulator pulang-pergi. Tidak membaca kartu melalui NFC. |
+| Pengalaman pengguna | Jam WIB dengan detik, indikator pola jam sibuk, preferensi tema, riwayat perjalanan lokal, dan dukungan halaman offline. |
+
+## Arsitektur
+
+TransitKita menggunakan monorepo dengan frontend dan backend yang dapat dikembangkan serta dideploy secara terpisah. Next.js menangani antarmuka, proxy API, dan pencarian lokasi; FastAPI menyediakan normalisasi jadwal dan layanan transportasi.
 
 ```mermaid
 flowchart TD
-    subgraph Data_Sources [Sumber Data Transportasi]
-        A1[API KAI Commuter\napi-partner.krl.co.id]
-        A2[Comuline Mirror\napi.comuline.com]
-        A3[(Snapshot Offline Disk\nJSON Schedules)]
-        A4[Dataset Antarmoda\nTransjakarta & Trans Patriot]
-    end
-
-    subgraph Backend_Python [Backend FastAPI - Port 8000]
-        B1[Scraper Provider Chain\nKCI -> Comuline -> Snapshot]
-        B2[In-Memory TTL Cache\nLocking & Stale Serving]
-        B3[Transit & Multi-Modal Service\nIntegrasi Halte, Rute, & Jadwal]
-        B4[FastAPI REST Endpoints\n/departures, /trips, /transjakarta, /health]
-    end
-
-    subgraph Frontend_NextJS [Frontend Next.js 16 - Port 3000]
-        C1[Next.js Rewrites Proxy\n/api/* -> localhost:8000/api/*]
-        C2[Global Synchronous Clock\nuseSyncExternalStore]
-        C3[Theme Script in Head\nZero Theme Flash on SSR]
-        C4[Dashboard Antarmoda Terpadu\nDepartureBoard + TransjakartaSection + CorridorMap]
-    end
-
-    Data_Sources -->|Scrape / Fetch / Static| B1
-    A4 --> B3
-    B1 --> B2 --> B3 --> B4
-    B4 -->|JSON Response| C1
-    C1 --> C4
-    C2 --> C4
-    C3 --> C4
+    U["Pengguna · Browser"] --> W["Next.js · App Router"]
+    W --> P["Proxy /api/*"]
+    P --> B["FastAPI · REST API"]
+    W --> N["POST /api/nearby"]
+    N --> O["OpenStreetMap / Overpass"]
+    W --> M["Snapshot MRT · JSON"]
+    W --> L["Penyimpanan lokal browser"]
+    B --> S["Layanan jadwal & cache"]
+    S --> K["KAI Commuter / Comuline"]
+    S --> F["Snapshot jadwal KRL"]
+    B --> G["Topologi GTFS Transjakarta"]
+    B --> R["Sumber jadwal LRT Jabodebek"]
 ```
 
----
+### Stack teknologi
 
-## ✨ Fitur Utama
+| Lapisan | Teknologi |
+| --- | --- |
+| Frontend | Next.js 16 (App Router), React 19, TypeScript 5 |
+| Antarmuka | CSS dan CSS Modules, komponen responsif, tema terang/gelap |
+| Backend | Python 3.12, FastAPI, Pydantic v2, HTTPX, Uvicorn |
+| Data | JSON snapshot, GTFS, OpenStreetMap / Overpass, cache dengan TTL |
+| Pengujian | Pytest, Playwright, Lighthouse, npm audit, pip-audit |
+| Infrastruktur | GitHub Actions, Vercel (dua project terpisah) |
 
-| Fitur | Deskripsi |
-| :--- | :--- |
-| 🚊 **Informasi Nomor Peron / Jalur Kereta** | Menampilkan nomor peron keberangkatan real-time (**Peron 1, 2, 3, 4**) di setiap baris jadwal serta panduan denah peron di stasiun aktif. |
-| 🚌 **Integrasi Antarmoda Se-Jabodetabek** | Akses 30+ rute Transjakarta meliputi seluruh **14 Koridor Utama BRT**, Transjabodetabek (**Bekasi, Depok, Bogor, Tangerang & Tangsel**), bus kota Trans Patriot, dan Royaltrans. |
-| 🔍 **Live Search & Filter Wilayah Bus** | Fitur pencarian instan berdasarkan kode rute, halte, atau tujuan, serta tombol filter wilayah terpadu se-Jabodetabek. |
-| 🚶 **Panduan Transfer Fisik** | Panduan jalan kaki nyata (misal: Skybridge Cakung lantai 2 ke Koridor 11, Pintu Selatan Stasiun Bekasi, JPO Jatinegara, Terminal Bekasi Timur). |
-| 🗺️ **Peta Jalur Koridor Interaktif** | Peta strip visual stasiun Bekasi (Kranji, Bekasi, Bekasi Timur, Tambun, Cibitung, Telagamurni, Cikarang) yang berfungsi ganda sebagai navigasi stasiun instan. |
-| ⏱️ **Papan Keberangkatan Real-Time** | Pemisahan otomatis arah Jakarta dan Cikarang, live countdown, waktu kedatangan di tujuan, dan animasi urgensi (kedip saat kereta tiba ≤ 2 menit). |
-| 📊 **Analisis Frekuensi Jadwal per Jam** | Histogram grafis interaktif jadwal kereta sepanjang 24 jam operasional dengan penanda jam aktif saat ini dan penanda jam sibuk (*peak hours*). |
-| 🚊 **Timeline Rute Perjalanan KRL (Modal)** | Pelacak urutan stasiun pemberhentian kereta dengan status *passed* (terlewati), *next* (terdekat), dan *upcoming* (mendatang) lengkap dengan indikator peron. |
-| 🚌 **Timeline Rute Bus & Halte (Modal)** | Modal inspeksi daftar halte rute Transjakarta, tarif, jam operasi, interval bus (headway), dan stasiun KRL terhubung. |
-| 🧭 **Pencarian Kereta Langsung (Trip Planner)** | Pencarian perjalanan langsung tanpa transit (misal Bekasi ke Manggarai, Sudirman, atau Tanah Abang) lengkap dengan estimasi durasi menit. |
-| 🌓 **Dark & Light Mode Zero-Flash** | Dukungan penuh mode Terang, Gelap, dan Sistem dengan teknik *head script injection* untuk mencegah kedipan putih saat halaman dimuat. |
-| 🛡️ **Fallback Offline Otomatis** | Jika koneksi scraper internet bermasalah, aplikasi otomatis menyajikan data cadangan disk snapshot dengan status badge bertanda *Snapshot Offline*. |
-
----
-
-## 📁 Struktur Direktori
+### Struktur repository
 
 ```text
-projek 2/
-├── .gitignore               # Aturan ignore file git untuk Node & Python
-├── README.md                # Dokumentasi utama proyek
-├── backend/                 # Layanan Backend Python & Scraper
-│   ├── pyproject.toml       # Definisi dependensi uv & paket Python
-│   ├── uv.lock              # Lockfile dependensi Python
-│   ├── .env.example         # Contoh konfigurasi environment backend
+transitkita/
+├── .github/workflows/       # CI, QA, verifikasi GTFS dan aset
+├── backend/
+│   ├── api/index.py       # Entry point Vercel
+│   ├── app/
+│   │   ├── main.py        # REST API
+│   │   ├── config.py      # Konfigurasi environment
+│   │   ├── cache.py       # Cache penyedia data
+│   │   ├── scrapers/      # Penyedia jadwal KRL
+│   │   └── services/      # Logika layanan transportasi
 │   ├── data/
-│   │   └── snapshot/        # Data cadangan jadwal offline (12 stasiun JSON)
+│   │   ├── snapshot/      # Data cadangan KRL
+│   │   └── transjakarta-topology.json
+│   ├── gtfs_topology.py   # Pemrosesan topologi GTFS
+│   ├── lrt_schedule.py    # Integrasi jadwal LRT
 │   ├── tests/
-│   │   └── test_transit.py  # Unit test suite logika transit & provider
-│   └── app/
-│       ├── main.py          # FastAPI application & route definitions
-│       ├── config.py        # Pengaturan aplikasi & zoneinfo WIB
-│       ├── models.py        # Skema Pydantic v2 untuk API request/response
-│       ├── stations.py      # Referensi stasiun koridor & arah lintasan
-│       ├── cache.py         # In-memory thread-safe TTL cache
-│       ├── cli.py           # CLI scraper untuk scraping & pembuatan snapshot
-│       ├── scrapers/        # Implementasi provider (kci, comuline, snapshot)
-│       └── services/        # Logika bisnis jadwal & perakitan rute
-└── web/                     # Antarmuka Pengguna Next.js 16
-    ├── package.json         # Dependensi frontend & scripts
-    ├── next.config.ts       # Konfigurasi Next.js & proxy rewrites /api/*
-    ├── tsconfig.json        # Konfigurasi TypeScript
-    ├── .env.example         # Contoh konfigurasi environment web
-    ├── README.md            # Dokumentasi khusus frontend
-    └── src/
-        ├── app/
-        │   ├── layout.tsx   # Root layout (Web fonts, Theme Script, Metadata)
-        │   ├── page.tsx     # Halaman utama dashboard
-        │   └── globals.css  # CSS tokens & visual hierarchy
-        ├── components/      # Komponen UI (Header, DepartureBoard, CorridorMap, dsb.)
-        ├── hooks/           # Custom hook (useNow, useApi)
-        └── lib/             # Helper client API, manipulasi waktu WIB, & preferensi tema
+│   ├── requirements.txt
+│   └── vercel.json
+├── web/
+│   ├── public/           # Aset, service worker, snapshot MRT
+│   ├── qa/               # Browser regression dan data integration
+│   ├── src/
+│   │   ├── app/          # Dashboard, API lokasi, layout
+│   │   ├── components/   # Modul UI
+│   │   ├── hooks/        # Data fetching dan jam
+│   │   └── lib/          # Jaringan, tarif, waktu, validasi data
+│   ├── next.config.ts
+│   ├── package-lock.json
+│   └── package.json
+└── README.md
 ```
 
----
+## Menjalankan secara lokal
 
-## 🛠️ Teknologi yang Digunakan
+### Prasyarat
 
-### **Backend**
-- **Python 3.12+**
-- **FastAPI 0.115+**: Framework REST API asinkron berperforma tinggi.
-- **Pydantic v2**: Validasi data dan serialisasi skema otomatis.
-- **HTTPX**: Klien HTTP asinkron untuk scraping data online KRL.
-- **Uvicorn**: Server ASGI standar produksi.
-- **uv**: Tool manajemen paket dan virtual environment Python ultra-cepat.
-- **Pytest & Ruff**: Pengujian unit otomatis dan linter kode terstandar.
-
-### **Frontend**
-- **Next.js 16.4 (App Router)** dengan **Turbopack**.
-- **React 19**.
-- **TypeScript 5**.
-- **Vanilla CSS Modules**: Kontrol desain murni tanpa framework CSS berat, memaksimalkan performa dan estetika *anti-generic*.
-- **Google Fonts**: *Archivo* (keterbacaan signage) & *IBM Plex Mono* (angka jadwal tabular).
-
----
-
-## 🚀 Panduan Menjalankan di Lokal
-
-### 1. Prasyarat
-- **Node.js** (versi 18.18+ atau 20+) & **npm**
-- **Python** (versi 3.11+) atau **uv** (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
-
----
-
-### 2. Menjalankan Backend (Python / FastAPI)
-
-1. Masuk ke direktori `backend`:
-   ```bash
-   cd backend
-   ```
-
-2. Pasang dependensi dan aktifkan virtual environment:
-   - Jika menggunakan `uv` (sangat disarankan):
-     ```bash
-     uv sync
-     ```
-   - Atau menggunakan `pip` standar:
-     ```bash
-     python3 -m venv .venv
-     source .venv/bin/activate
-     pip install -e .
-     ```
-
-3. Jalankan server backend:
-   - Menggunakan `uv`:
-     ```bash
-     uv run uvicorn app.main:app --reload --port 8000
-     ```
-   - Menggunakan `pip`:
-     ```bash
-     uvicorn app.main:app --reload --port 8000
-     ```
-
-4. Periksa apakah backend sudah aktif:
-   - Akses Health check: [http://localhost:8000/api/health](http://localhost:8000/api/health)
-   - Dokumentasi interaktif Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
-
----
-
-### 3. Menjalankan Frontend (Next.js 16)
-
-1. Buka terminal baru dan masuk ke direktori `web`:
-   ```bash
-   cd web
-   ```
-
-2. Pasang dependensi:
-   ```bash
-   npm install
-   ```
-
-3. Jalankan server pengembangan:
-   ```bash
-   npm run dev
-   ```
-
-4. Buka browser di [http://localhost:3000](http://localhost:3000). Dashboard Bekasi Transit siap digunakan!
-
----
-
-## 📟 CLI Scraper & Snapshot Offline
-
-Backend dilengkapi dengan kakas CLI untuk melakukan scraping data stasiun secara manual atau memperbarui snapshot offline di disk.
+Gunakan **Node.js 22**, npm, **Python 3.12**, dan Git agar lingkungan sesuai dengan pengujian CI. Repository ini bersifat privat; pastikan akun GitHub memiliki akses.
 
 ```bash
-# Jalankan dari folder backend:
-
-# 1. Scraping data jadwal mentah satu stasiun (misal: Stasiun Bekasi)
-uv run python -m app.cli scrape BKS
-
-# 2. Scraping dalam format output JSON
-uv run python -m app.cli scrape BKS --json
-
-# 3. Memperbarui seluruh snapshot offline (12 stasiun koridor Cikarang-Jakarta)
-uv run python -m app.cli snapshot
+git clone https://github.com/satt794/transitkita.git
+cd transitkita
 ```
 
-File snapshot akan tersimpan di `backend/data/snapshot/schedules/` sebagai jaminan bahwa dashboard selalu dapat berfungsi meskipun jaringan internet stasiun terputus.
+### 1. Backend
 
----
-
-## 📡 Dokumentasi REST API
-
-Backend menyediakan endpoint RESTful yang bersih dan terdokumentasi rapi:
-
-| Method | Endpoint | Keterangan |
-| :--- | :--- | :--- |
-| `GET` | `/api/health` | Status server, versi, jam sistem (WIB), dan provider yang aktif. |
-| `GET` | `/api/stations` | Daftar stasiun koridor Bekasi dan direktori seluruh stasiun KRL (dilengkapi `platform_guide`). |
-| `GET` | `/api/stations/{id}/departures` | Jadwal keberangkatan berikutnya (Arah Jakarta & Cikarang) + nomor peron (`platform`) + metrik ringkasan. |
-| `GET` | `/api/stations/{id}/timetable` | Jadwal lengkap 1 hari operasional (03:00 - 03:00 WIB berikutnya). |
-| `GET` | `/api/stations/{id}/transjakarta` | Integrasi halte bus terdekat, jarak jalan kaki, panduan transfer fisik, dan rute bus penghubung di stasiun terkait. |
-| `GET` | `/api/transjakarta/routes` | Katalog rute Transjakarta se-Jabodetabek (14 Koridor BRT, Transjabodetabek Bodetabek, Trans Patriot) lengkap dengan filter area. |
-| `GET` | `/api/trains/{id}/route` | Urutan stasiun pemberhentian satu nomor KA (status: passed/next/upcoming). |
-| `GET` | `/api/trips?from={origin}&to={dest}` | Daftar jadwal kereta langsung dari stasiun asal ke stasiun tujuan. |
-
-Dokumentasi OpenAPI / Swagger interaktif dapat diakses di `http://localhost:8000/docs`.
-
----
-
-## 🧪 Pengujian & Kualitas Kode
-
-Backend memiliki unit test komprehensif yang menguji logika normalisasi jadwal, pembagian arah, pencarian trip, dan fallback provider tanpa membutuhkan koneksi internet eksternal:
+Jalankan di terminal pertama (macOS/Linux):
 
 ```bash
-# Menjalankan unit test dengan pytest
 cd backend
-uv run pytest -v
-
-# Menjalankan linter & formatting dengan Ruff
-uv run ruff check .
-uv run ruff format --check .
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-Untuk frontend:
+Pada Windows, aktivasi virtual environment menggunakan `.venv\Scripts\activate` sesuai shell.
+
+- Health check: [localhost:8000/api/health](http://localhost:8000/api/health)
+- OpenAPI / Swagger: [localhost:8000/docs](http://localhost:8000/docs)
+
+### 2. Frontend
+
+Buka terminal kedua dari root repository:
+
 ```bash
-# Pengecekan tipe data TypeScript & ESLint
 cd web
-npx tsc --noEmit
-npm run lint
-
-# Verifikasi bundle build produksi Next.js
-npm run build
+npm ci
+npm run dev
 ```
 
----
+Buka [localhost:3000](http://localhost:3000). Secara default, frontend meneruskan permintaan API ke backend lokal pada port 8000.
 
-## 📤 Panduan Upload ke GitHub
+### Konfigurasi environment
 
-Sebelum mengunggah ke GitHub, pastikan file konfigurasi `.gitignore` sudah mencakup direktori virtual environment dan `.next`.
+| Variabel | Lokasi | Keterangan |
+| --- | --- | --- |
+| `BACKEND_URL` | Frontend | URL backend; default `http://localhost:8000`. Dibaca saat build/dev. |
+| `PROVIDERS` | Backend | Urutan penyedia jadwal KRL; default `kci,comuline,snapshot`. |
+| `KCI_API_TOKEN` | Backend | Token resmi opsional. Jangan disimpan di repository. |
+| `KCI_API_BASE`, `COMULINE_API_BASE` | Backend | Alamat sumber data sesuai konfigurasi. |
+| `SNAPSHOT_DIR` | Backend | Direktori snapshot KRL; default `data/snapshot`. |
+| `TRANSITKITA_GTFS_PATH` | Backend | Override lokasi topologi GTFS. |
+| `CORS_ORIGINS` | Backend | Daftar origin yang diizinkan, dipisahkan koma; batasi sesuai deployment. |
+| `HTTP_TIMEOUT`, `SCHEDULE_TTL`, `STATION_TTL`, `ROUTE_TTL` | Backend | Pengaturan timeout dan cache, dalam detik. |
 
-Langkah-langkah inisialisasi Git:
+Untuk frontend, buat `web/.env.local` bila perlu. Backend membaca environment proses; contoh konfigurasi tersedia di [backend/.env.example](backend/.env.example). Jangan commit token atau file environment berisi rahasia.
+
+## Dokumentasi API
+
+Endpoint backend berikut dapat diuji melalui Swagger. Semua endpoint dalam tabel menggunakan metode GET, kecuali pencarian sekitar.
+
+| Endpoint | Fungsi |
+| --- | --- |
+| `/api/health` | Status server dan penyedia jadwal. |
+| `/api/stations` | Direktori stasiun KRL. |
+| `/api/stations/{station_id}/departures` | Keberangkatan berikutnya pada stasiun. |
+| `/api/stations/{station_id}/timetable` | Jadwal stasiun. |
+| `/api/trains/{train_id}/route` | Urutan pemberhentian kereta. |
+| `/api/trips?from=BKS&to=JNG` | Pencarian perjalanan KRL langsung. |
+| `/api/transjakarta/routes` | Direktori layanan bus. |
+| `/api/stations/{station_id}/transjakarta` | Informasi integrasi halte dan transfer. |
+| `/api/gtfs/stops?q=halte` | Pencarian halte pada dataset GTFS. |
+| `/api/gtfs/direct?origin=...&destination=...` | Alternatif bus langsung menggunakan ID halte. |
+| `/api/gtfs/transfer?origin=...&destination=...` | Alternatif perpindahan bus. |
+| `/api/lrt/schedule` | Jadwal LRT berdasarkan sumber operator. |
+| `POST /api/nearby` | Endpoint Next.js: menerima JSON `lat` dan `lon` untuk pencarian radius 500 m. |
+
+Contoh pemeriksaan integrasi:
 
 ```bash
-# Masuk ke direktori utama proyek
-cd "/Users/mac/Downloads/projek 2"
-
-# 1. Inisialisasi Git repository
-git init
-
-# 2. Tambahkan semua file yang tidak di-ignore
-git add .
-
-# 3. Buat commit pertama
-git commit -m "feat: initial commit fullstack Bekasi Transit dashboard & scrapers"
-
-# 4. Ganti nama branch utama menjadi main
-git branch -M main
-
-# 5. Hubungkan ke repository GitHub Anda (ganti URL di bawah dengan repo Anda)
-# git remote add origin https://github.com/USERNAME/bekasi-transit-dashboard.git
-
-# 6. Push kode ke GitHub
-# git push -u origin main
+curl -fsS http://localhost:8000/api/health
+curl -fsS 'http://localhost:8000/api/gtfs/stops?q=halte'
+curl -fsS http://localhost:3000/api/health
 ```
 
+## Sumber data dan ketahanan layanan
+
+| Sumber | Penggunaan |
+| --- | --- |
+| [KAI Commuter](https://commuterline.id/) / [Comuline](https://comuline.com/) | Jadwal KRL melalui provider yang dikonfigurasi; fallback snapshot lokal. |
+| [GTFS Transjakarta](https://gtfs.transjakarta.co.id/files/file_gtfs.zip) | Topologi halte, perjalanan langsung, dan perpindahan bus. |
+| [MRT Jakarta](https://jakartamrt.co.id/) | Jadwal pertama/terakhir yang dipublikasikan pada halaman stasiun. |
+| [LRT Jabodebek](https://lrtjabodebek.kai.id/jadwal-keberangkatan) | Jadwal keberangkatan dari operator. |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Peta dasar, titik transportasi, dan patokan melalui Overpass. |
+
+Snapshot MRT tersimpan di [web/public/mrt-schedule.json](web/public/mrt-schedule.json), mencakup 13 identitas stasiun: 12 dengan jadwal sumber resmi dan satu dengan status `unavailable`. Snapshot bukan feed posisi kereta atau jadwal setiap keberangkatan.
+
+Untuk menyegarkan topologi GTFS:
+
+```bash
+curl -fL https://gtfs.transjakarta.co.id/files/file_gtfs.zip -o /tmp/gtfs.zip
+python backend/gtfs_topology.py /tmp/gtfs.zip backend/data/transjakarta-topology.json
+```
+
+Jalankan kembali validasi dataset dan tes integrasi sebelum menerbitkan snapshot baru. Cache dan snapshot memperbaiki ketahanan, tetapi tidak menjamin jadwal mutakhir ketika operator tidak dapat diakses.
+
+## Pengujian dan status rilis
+
+### Menjalankan pengujian
+
+Backend, dari direktori `backend` dengan virtual environment aktif:
+
+```bash
+python -m pip install pytest pip-audit
+python -m pytest -q tests test_gtfs_topology.py
+python -m pip check
+python -m pip_audit -r requirements.txt --strict
+```
+
+Frontend, dari direktori `web`:
+
+```bash
+npm ci
+npm run build
+npm audit --omit=dev --audit-level=moderate
+npm install --no-save --package-lock=false @playwright/test
+npx playwright install chromium
+```
+
+Dengan backend dan production build berjalan pada port 8000 serta 3000 (jalankan `npm run start` di terminal terpisah):
+
+```bash
+npx playwright test qa/browser.spec.ts --workers=1
+```
+
+CI juga mencakup pengujian GTFS asli, sumber jadwal operator, validasi snapshot, dan tiga pengukuran Lighthouse dengan target minimal 96 pada setiap kategori dan setiap run. Lihat [workflow repository](.github/workflows/) untuk detail perintah dan environment yang dipakai.
+
+### Status V1 pada migrasi — 29 November 2026
+
+| Pemeriksaan | Hasil terakhir yang terdokumentasi |
+| --- | --- |
+| Backend unit tests | 33/33 lulus |
+| Browser functional regression | 31/31 lulus |
+| GTFS dan integrasi browser | Lulus |
+| MRT snapshot dan production packaging | Lulus; 12 terverifikasi, Bundaran HI belum tersedia |
+| Audit dependency | Tidak ada kerentanan yang terdeteksi pada pengujian terkait |
+| Lighthouse performance | 75, 98, 98 — belum memenuhi gate setiap run |
+| Lighthouse accessibility / best practices / SEO | 96 / 100 / 100 pada tiga run |
+| Migrasi source | 124 file asli identik; ditambah snapshot MRT menjadi 125 file sebelum revisi dokumentasi |
+| Production deployment baru | Belum terverifikasi; percobaan deployment terhalang kuota Vercel |
+
+Bukti CI sebelum migrasi: [Backend QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827885) · [Browser & rail QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827899). Hasil tersebut berlaku pada source yang diuji, bukan jaminan hasil build atau performa production baru. Status live tidak diklaim sampai deployment dan smoke test berhasil.
+
+## Deployment
+
+Deploy monorepo sebagai **dua project Vercel terpisah** dari branch `main`.
+
+| Pengaturan | Backend | Frontend |
+| --- | --- | --- |
+| Project | `transitkita-api` | `transitkita` |
+| Root directory | `backend` | `web` |
+| Framework | FastAPI / Python | Next.js |
+| Node.js | Tidak diperlukan untuk runtime Python | 22.x |
+| Install/build | Deteksi otomatis sesuai konfigurasi Python | `npm ci` / `npm run build` |
+| Environment | Token opsional dan konfigurasi backend | `BACKEND_URL=https://<domain-backend>` |
+
+Urutan deployment:
+
+1. Import repository GitHub ke project backend. Pastikan root directory benar dan periksa konfigurasi `backend/vercel.json`.
+2. Deploy backend dan verifikasi `/api/health`, `/api/gtfs/stops?q=halte`, dan `/api/lrt/schedule`.
+3. Import repository yang sama ke project frontend, dengan root `web`.
+4. Atur `BACKEND_URL` menggunakan domain backend yang sudah aktif sebelum build frontend.
+5. Verifikasi halaman utama, proxy `/api/health`, snapshot `/mrt-schedule.json`, dan fungsi utama melalui browser desktop/mobile.
+
+Gunakan akses GitHub dan Vercel yang sah. Jangan menyimpan token di source code, mematikan proteksi keamanan tanpa alasan, atau menganggap deployment berstatus READY sebagai pengganti pengujian fungsi.
+
+## Batasan V1, privasi, dan keamanan
+
+- Informasi jadwal adalah data terbit atau snapshot, bukan pelacakan posisi kendaraan. Peron, tarif, arah, dan waktu aktual harus dikonfirmasi pada operator.
+- Peta sekitar bersifat geografis; diagram koridor dan saran perpindahan bukan navigasi lengkap seluruh jaringan bus–kereta.
+- Jarak radius 500 meter menggunakan jarak garis lurus, bukan rute jalan kaki atau jaminan akses fisik.
+- Indikator jam sibuk mengacu pada pola waktu, bukan pengukuran jumlah penumpang langsung.
+- Lokasi hanya diminta saat pengguna mengaktifkan pencarian sekitar. Koordinat dikirim ke endpoint lokasi dan penyedia Overpass untuk pencarian titik; penyedia eksternal memiliki kebijakan privasi sendiri.
+- Pencatatan saldo dan riwayat perjalanan menggunakan penyimpanan lokal browser. Saldo merupakan catatan manual, bukan hasil pembacaan kartu elektronik.
+- Ketika sumber resmi tidak tersedia, aplikasi menggunakan fallback yang sesuai atau menyatakan data belum tersedia. Jadwal Bundaran HI tidak diisi dengan perkiraan.
+- Gate performa belum konsisten pada cold start; pengukuran ulang di lingkungan production masih diperlukan.
+
+## Pengembangan selanjutnya
+
+Prioritas setelah V1 adalah menjaga stabilitas performa cold start, memperbarui data transportasi secara terverifikasi, memperluas integrasi geografis antarmoda, dan memantau ketersediaan sumber operator. Perubahan fitur maupun dataset perlu disertai pengujian regresi dan dokumentasi.
+
+## Kontribusi dan pemeliharaan
+
+Buat branch terpisah untuk perubahan, gunakan commit yang deskriptif, dan sertakan hasil pengujian pada pull request. Untuk melaporkan bug, catat langkah reproduksi, perangkat/browser, hasil aktual, dan hasil yang diharapkan. Jangan sertakan koordinat pribadi, token, atau data sensitif pada laporan.
+
+## Atribusi dan lisensi
+
+TransitKita menggunakan informasi publik dari penyedia transportasi dan data peta OpenStreetMap. Logo dan merek operator tetap milik masing-masing pemegang hak. Penggunaan dan redistribusi data pihak ketiga mengikuti ketentuan penyedia masing-masing.
+
+Repository ini belum menyertakan file lisensi sumber terbuka. Akses maupun redistribusi source code memerlukan izin pemilik proyek.
+
 ---
 
-## 🌐 Panduan Deployment
-
-### **Opsi 1: Frontend di Vercel**
-1. Hubungkan repository GitHub Anda ke [Vercel](https://vercel.com).
-2. Set **Root Directory** ke `web`.
-3. Tambahkan Environment Variable:
-   - `BACKEND_URL`: `https://api-transit-anda.railway.app` (URL backend FastAPI Anda).
-4. Klik **Deploy**.
-
-### **Opsi 2: Backend di Railway / Render / VPS**
-- **Railway / Render**:
-  - Gunakan `backend/` sebagai subdirektori.
-  - Perintah start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-  - Python runtime otomatis mendeteksi `pyproject.toml`.
-- **Docker**:
-  - Buat `Dockerfile` berbasis `python:3.12-slim`, lakukan `pip install .` dan jalankan `uvicorn app.main:app`.
-
----
-
-## 📄 Lisensi & Atribusi Data
-
-- **Data Jadwal KRL**: Hak cipta jadwal milik PT Kereta Commuter Indonesia (KAI Commuter). Data diakses melalui agregator publik Comuline dan portal resmi KAI Commuter untuk tujuan edukasi dan kemudahan akses informasi publik.
-- **Source Code**: Dirilis di bawah lisensi [MIT](LICENSE). Silakan gunakan dan kembangkan untuk proyek portofolio atau kebutuhan transportasi publik lainnya.
+<p align="center"><strong>TransitKita</strong> — Satu tempat untuk memahami perjalanan transportasi publik Jabodetabek.</p>
