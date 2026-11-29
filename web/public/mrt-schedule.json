@@ -1,0 +1,229 @@
+{
+  "retrieved_at": "2026-11-29T04:29:38.123Z",
+  "scope": "published first and last trains only; confirm directions and special service with operator",
+  "stations": [
+    {
+      "id": "lebak-bulus",
+      "name": "Stasiun MRT Lebak Bulus Bank Syariah Indonesia",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-lebak-bulus",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:00",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:00",
+          "last": "23:27"
+        }
+      ]
+    },
+    {
+      "id": "fatmawati",
+      "name": "Stasiun MRT Fatmawati Indomaret",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-fatmawati-indomaret",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "cipete-raya",
+      "name": "Stasiun MRT Cipete Raya TUKU",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-cipete-raya",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "haji-nawi",
+      "name": "Stasiun MRT Haji Nawi",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-haji-nawi",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "blok-a",
+      "name": "Stasiun MRT Blok A",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-blok-a",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "blok-m",
+      "name": "Stasiun MRT Blok M BCA",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-blok-m-bca",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "asean",
+      "name": "ASEAN Headquarter",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-asean",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "senayan",
+      "name": "Stasiun MRT Senayan Mastercard",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-senayan-mastercard",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "istora",
+      "name": "Stasiun MRT Istora Mandiri",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-istora-mandiri",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "bendungan-hilir",
+      "name": "Stasiun MRT Bendungan Hilir",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-bendungan-hilir",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "setiabudi",
+      "name": "Stasiun MRT Setiabudi Astra",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-setiabudi-astra",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "dukuh-atas",
+      "name": "Stasiun MRT Dukuh Atas BNI",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-dukuh-atas-bni",
+      "status": "verified",
+      "directions": [
+        {
+          "toward": "Bundaran HI",
+          "first": "05:02",
+          "last": "23:27"
+        },
+        {
+          "toward": "Lebak Bulus Grab",
+          "first": "05:19",
+          "last": "23:44"
+        }
+      ]
+    },
+    {
+      "id": "bundaran-hi",
+      "name": "Stasiun MRT Bundaran HI",
+      "source": "https://jakartamrt.co.id/layanan-pelanggan/stasiun/stasiun-bundaran-hi-bank-jakarta",
+      "status": "unavailable",
+      "directions": []
+    }
+  ]
+}
