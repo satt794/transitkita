@@ -1,11 +1,11 @@
 name: TransitKita Browser QA
 on:
   push:
-    branches: [feature/final-development]
-    paths: ['web/**', '.github/workflows/transitkita-browser.yml']
+    branches: [main, feature/final-development]
+    paths: ['web/**', 'backend/**', '.github/workflows/transitkita-browser.yml']
   pull_request:
     branches: [main]
-    paths: ['web/**', '.github/workflows/transitkita-browser.yml']
+    paths: ['web/**', 'backend/**', '.github/workflows/transitkita-browser.yml']
   workflow_dispatch:
 permissions:
   contents: read

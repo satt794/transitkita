@@ -58,9 +58,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Bekasi Transit API",
+    title="TransitKita API",
     version=__version__,
-    summary="Jadwal KRL real-time untuk stasiun-stasiun di wilayah Bekasi.",
+    summary="Informasi jadwal dan jaringan transportasi publik Jabodetabek.",
     lifespan=lifespan,
 )
 
@@ -70,6 +70,18 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def public_response_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if request.url.path.startswith("/api/"):
+        # Provider TTL remains internal; prevent shared/browser caching from
+        # presenting outdated schedules as current responses.
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def service(request: Request) -> TransitService:
@@ -106,7 +118,7 @@ async def _train_not_found(_: Request, exc: TrainNotFound) -> JSONResponse:
 async def root() -> dict[str, str]:
     return {
         "status": "ok",
-        "service": "Bekasi Transit Hub API",
+        "service": "TransitKita API",
         "version": __version__,
         "docs": "/docs",
         "health": "/api/health",

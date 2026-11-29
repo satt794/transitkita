@@ -21,7 +21,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "TransitKita — Transportasi Jabodetabek",
   description:
-    "Panduan perjalanan transportasi umum Jabodetabek, jadwal KRL, dan informasi bus.",
+    "Panduan transportasi Jabodetabek: KRL, Transjakarta, MRT, LRT, pencarian halte sekitar, rute dan estimasi tarif.",
   applicationName: "TransitKita",
   icons: { icon: "/transitkita.svg", apple: "/transitkita.svg" },
 };

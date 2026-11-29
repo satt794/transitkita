@@ -1,12 +1,9 @@
 """Provider resmi KAI Commuter (api-partner.krl.co.id).
 
-Endpoint ini dipakai oleh situs commuterline.id dan membutuhkan Bearer token
-yang di-embed di frontend situs tersebut. Token bisa berganti/kedaluwarsa, jadi
-provider ini hanya aktif kalau `KCI_API_TOKEN` diisi di environment.
-
-Cara mendapatkan token: buka halaman jadwal di commuterline.id, buka DevTools →
-tab Network, cari request ke `api-partner.krl.co.id`, salin nilai header
-`Authorization` (tanpa kata "Bearer ").
+Endpoint membutuhkan Bearer token yang sah dari operator.
+Provider hanya aktif jika KCI_API_TOKEN dikonfigurasi pada environment server.
+Gunakan akses yang diberikan atau diizinkan oleh operator; jangan mengambil
+token dari sesi pihak lain atau menyimpannya di repository.
 """
 
 from __future__ import annotations

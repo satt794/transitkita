@@ -14,9 +14,14 @@ export function MrtStationSchedule(){
   return()=>{active=false;controller.abort();};
  },[attempt]);
  const station=data?.stations[selected];
+ const signatures=data?.stations.filter(s=>s.status==="verified").map(s=>JSON.stringify(s.directions.map(d=>[d.toward,d.first,d.last]).sort()))??[];
+ const repeatedSchedules=new Set(signatures).size<signatures.length;
+ const snapshotAgeDays=data?Math.floor((Date.now()-Date.parse(data.retrieved_at))/86400000):0;
  return <section className="tk-card" aria-label="Jadwal Ratangga per stasiun"><h2>Ratangga pertama dan terakhir</h2><p className="tk-muted">Jadwal terbit dari operator, bukan jadwal setiap keberangkatan atau posisi kereta langsung.</p>
  {error?<p role="status">Snapshot jadwal MRT belum tersedia. <button type="button" onClick={()=>{setError(false);setAttempt(v=>v+1);}}>Coba lagi</button></p>:!data?<p role="status">Memuat jadwal MRT…</p>:station&&<>
  <p className="tk-muted">{data.stations.filter(s=>s.status==="verified").length} dari 13 stasiun memiliki jadwal terverifikasi.</p>
+ {repeatedSchedules&&<p className="tk-muted" role="note">Sumber operator memuat waktu pertama/terakhir identik untuk beberapa stasiun. Verifikasi waktu keberangkatan di stasiun sebelum bepergian.</p>}
+ {snapshotAgeDays>=7&&<p role="status">Snapshot berusia {snapshotAgeDays} hari. Periksa jadwal terbaru di kanal resmi MRT Jakarta.</p>}
  <label>Stasiun MRT<select value={selected} onChange={e=>setSelected(Number(e.target.value))}>{data.stations.map((s,i)=><option key={s.id} value={i}>{s.name}{s.status==="unavailable"?" — jadwal belum tersedia":""}</option>)}</select></label>
  {station.status==="unavailable"?<p role="status">Jadwal Bundaran HI belum tersedia dari sumber resmi. Periksa informasi operator sebelum berangkat.</p>:station.directions.map(d=><article className="tk-place" key={d.toward}><h3>Menuju {d.toward}</h3><p>Ratangga pertama: {d.first} WIB</p><p>Ratangga terakhir: {d.last} WIB</p></article>)}
  <p className="tk-muted">Snapshot diambil {new Date(data.retrieved_at).toLocaleString("id-ID",{timeZone:"Asia/Jakarta"})} WIB. Konfirmasi perubahan jadwal dan arah pada operator.</p>

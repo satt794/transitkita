@@ -254,9 +254,11 @@ CI juga mencakup pengujian GTFS asli, sumber jadwal operator, validasi snapshot,
 | Lighthouse performance | 75, 98, 98 — belum memenuhi gate setiap run |
 | Lighthouse accessibility / best practices / SEO | 96 / 100 / 100 pada tiga run |
 | Migrasi source | 124 file asli identik; ditambah snapshot MRT menjadi 125 file sebelum revisi dokumentasi |
-| Production deployment baru | Belum terverifikasi; percobaan deployment terhalang kuota Vercel |
+| Production deployment | Frontend dan backend READY; smoke test HTTP berhasil pada 29 November 2026. |
 
-Bukti CI sebelum migrasi: [Backend QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827885) · [Browser & rail QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827899). Hasil tersebut berlaku pada source yang diuji, bukan jaminan hasil build atau performa production baru. Status live tidak diklaim sampai deployment dan smoke test berhasil.
+Bukti CI sebelum migrasi: [Backend QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827885) · [Browser & rail QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827899). Hasil tersebut berlaku pada source yang diuji, bukan jaminan hasil build atau performa production baru. Pada 29 November 2026, smoke test production pada commit `1537913` mengonfirmasi halaman utama, proxy health, jadwal KRL Bekasi (Comuline, non-stale), pencarian halte GTFS, jadwal 18 stasiun LRT, dan snapshot MRT 13 identitas (12 terverifikasi). Pengujian browser production menyeluruh dan gate Lighthouse masih belum dikonfirmasi.
+
+**Production:** [Frontend](https://transitkita-b9m4.vercel.app/) · [Backend health](https://transitkita-ebon.vercel.app/api/health).
 
 ## Deployment
 
@@ -282,6 +284,8 @@ Urutan deployment:
 Gunakan akses GitHub dan Vercel yang sah. Jangan menyimpan token di source code, mematikan proteksi keamanan tanpa alasan, atau menganggap deployment berstatus READY sebagai pengganti pengujian fungsi.
 
 ## Batasan V1, privasi, dan keamanan
+
+Security headers dasar ditambahkan pada revisi audit: anti-framing, nosniff, referrer policy, pembatasan izin kamera/mikrofon, GPS same-origin, CSP parsial (bukan CSP lengkap), dan no-store untuk API dinamis. Verifikasi perubahan ini pada deployment terbaru; bukan klaim hasil penetration test.
 
 - Informasi jadwal adalah data terbit atau snapshot, bukan pelacakan posisi kendaraan. Peron, tarif, arah, dan waktu aktual harus dikonfirmasi pada operator.
 - Peta sekitar bersifat geografis; diagram koridor dan saran perpindahan bukan navigasi lengkap seluruh jaringan bus–kereta.

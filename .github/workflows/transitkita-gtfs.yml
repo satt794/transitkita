@@ -1,7 +1,7 @@
 name: TransitKita GTFS Validation
 on:
   push:
-    branches: [feature/final-development]
+    branches: [main, feature/final-development]
     paths:
       - 'backend/gtfs_topology.py'
       - 'backend/test_gtfs_topology.py'

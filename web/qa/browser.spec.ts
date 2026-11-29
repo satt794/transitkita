@@ -520,6 +520,7 @@ test("MRT first-last station board validates snapshot and switches station",asyn
  await expect(board.getByText("Ratangga pertama: 05:00 WIB",{exact:true})).toHaveCount(0);
  await expect(board.getByRole("link",{name:"Sumber resmi stasiun"})).toHaveAttribute("href",stations[1].source);
  await expect(board.getByText("12 dari 13 stasiun memiliki jadwal terverifikasi.")).toBeVisible();
+ await expect(board.getByText(/Sumber operator memuat waktu pertama\/terakhir identik/)).toBeVisible();
  await board.getByLabel("Stasiun MRT").selectOption("12");
  await expect(board.getByText(/Jadwal Bundaran HI belum tersedia dari sumber resmi/)).toBeVisible();
  await expect(board.getByText(/Ratangga pertama:/)).toHaveCount(0);
@@ -539,4 +540,23 @@ test("MRT snapshot rejects unapproved missing station and fabricated fallback ti
  const duplicate=clone();duplicate.stations[1]=duplicate.stations[0];expect(isMrtSnapshot(duplicate)).toBe(false);
  const spoof=clone();spoof.stations[0].source="https://jakartamrt.co.id.evil.test/layanan-pelanggan/stasiun/stasiun-lebak-bulus";expect(isMrtSnapshot(spoof)).toBe(false);
  const badTime=clone();badTime.stations[0].directions[0].first="25:00";expect(isMrtSnapshot(badTime)).toBe(false);
+});
+
+test("production page exposes baseline security headers and correct branding",async({request})=>{
+ const response=await request.get(base);
+ expect(response.ok()).toBeTruthy();
+ const h=response.headers();
+ expect(h["x-content-type-options"]).toBe("nosniff");
+ expect(h["x-frame-options"]).toBe("DENY");
+ expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+ expect(h["permissions-policy"]).toContain("geolocation=(self)");
+ expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+ expect(await response.text()).toContain("TransitKita");
+});
+
+test("proxied API returns uncached health data",async({request})=>{
+ const response=await request.get(base+"/api/health");
+ expect(response.ok()).toBeTruthy();
+ expect(response.headers()["cache-control"]).toContain("no-store");
+ expect((await response.json()).status).toBe("ok");
 });
