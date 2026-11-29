@@ -5,6 +5,7 @@ on:
     paths:
       - 'backend/gtfs_topology.py'
       - 'backend/test_gtfs_topology.py'
+      - 'backend/requirements.txt'
       - '.github/workflows/transitkita-gtfs.yml'
   workflow_dispatch:
 permissions:
@@ -20,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pytest
+      - run: python -m pip install -r backend/requirements.txt pytest
       - name: Test topology compiler
         working-directory: backend
         run: python -m pytest -q test_gtfs_topology.py
