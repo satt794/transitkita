@@ -3,6 +3,9 @@ export const maxDuration = 35;
 const providers=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
 export async function POST(request:NextRequest){
  const headers={"Cache-Control":"no-store"};
+ // Reject cross-site browser POSTs before parsing or contacting a public
+ // upstream. This is defense-in-depth, not a distributed rate limiter.
+ if(request.headers.get("sec-fetch-site")==="cross-site")return NextResponse.json({error:"Permintaan lintas situs tidak diizinkan."},{status:403,headers});
  if(!request.headers.get("content-type")?.split(";")[0].trim().toLowerCase().match(/^application\/json$/))return NextResponse.json({error:"Gunakan JSON."},{status:415,headers});
  let lat:number,lon:number;
  try {const reader=request.body?.getReader();if(!reader)throw Error("empty");let size=0;const decoder=new TextDecoder();let raw="";while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>1024){await reader.cancel();return NextResponse.json({error:"Permintaan terlalu besar."},{status:413,headers});}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();const b=JSON.parse(raw);lat=b.lat;lon=b.lon;if(typeof lat!=="number"||typeof lon!=="number"||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>85||Math.abs(lon)>180)throw Error("invalid");}catch{return NextResponse.json({error:"Koordinat tidak valid."},{status:400,headers});}

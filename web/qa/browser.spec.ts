@@ -560,3 +560,34 @@ test("proxied API returns uncached health data",async({request})=>{
  expect(response.headers()["cache-control"]).toContain("no-store");
  expect((await response.json()).status).toBe("ok");
 });
+
+test("location reset cancels pending lookup and clears coordinates and results",async({page,context})=>{
+ await context.grantPermissions(["geolocation"]);
+ await context.setGeolocation({latitude:-6.2,longitude:106.82});
+ let release!:()=>void;
+ const gate=new Promise<void>(resolve=>{release=resolve;});
+ let requests=0;
+ await page.route("**/api/nearby",async route=>{
+  requests++;if(requests===1)await gate;
+  await route.fulfill({json:{elements:[{id:1,type:"node",lat:-6.201,lon:106.82,tags:{name:"Lokasi Uji Reset",railway:"station"}}]}}).catch(()=>{});
+ });
+ try{
+  await page.goto(base);
+  await page.getByRole("button",{name:"Aktifkan GPS / Cari yang terdekat"}).click();
+  await expect.poll(()=>requests).toBe(1);
+  await page.getByRole("button",{name:"Hapus lokasi",exact:true}).click();
+  release();
+  await expect(page.getByText("Lokasi dan hasil pencarian dihapus dari tampilan.")).toBeVisible();
+  await expect(page.getByText("Lokasi Uji Reset",{exact:true})).toHaveCount(0);
+  await page.getByRole("button",{name:"Aktifkan GPS / Cari yang terdekat"}).click();
+  await expect(page.getByText("Lokasi Uji Reset",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Hapus lokasi",exact:true}).click();
+  await expect(page.getByText("Lokasi Uji Reset",{exact:true})).toHaveCount(0);
+ }finally{release();}
+});
+
+test("nearby endpoint rejects cross-site browser requests before upstream",async({request})=>{
+ const r=await request.post(base+"/api/nearby",{headers:{"sec-fetch-site":"cross-site","content-type":"application/json"},data:{lat:-6.2,lon:106.82}});
+ expect(r.status()).toBe(403);
+ expect(r.headers()["cache-control"]).toContain("no-store");
+});

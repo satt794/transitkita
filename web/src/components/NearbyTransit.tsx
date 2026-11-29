@@ -53,6 +53,14 @@ export function NearbyTransit({compact=false,onOpen}:{compact?:boolean;onOpen?:(
    setStatus(found.length?"":"Tidak ditemukan transportasi atau patokan dalam radius 500 meter.");
   }catch{if(mounted.current&&token===generation.current)setStatus("Lokasi berhasil ditemukan, tetapi data halte/stasiun belum tersedia. Tekan Coba lagi untuk memuat ulang.");}finally{clearTimeout(timer);if(active.current===controller)active.current=null;if(mounted.current&&token===generation.current)setBusy(false);}
  }
+ function clearLocation(){
+  generation.current++;
+  active.current?.abort();
+  active.current=null;
+  setLocation(null);setPoints([]);setSelected(null);setBusy(false);
+  setFilter("Semua");setManual(false);setLat("");setLon("");
+  setStatus("Lokasi dan hasil pencarian dihapus dari tampilan.");
+ }
  function locate(){
   if(!window.isSecureContext||!navigator.geolocation){setStatus("GPS membutuhkan browser yang mendukung lokasi melalui HTTPS. Gunakan lokasi manual.");setManual(true);return;}
   setBusy(true);setStatus("Meminta izin lokasi…");
@@ -98,8 +106,9 @@ export function NearbyTransit({compact=false,onOpen}:{compact?:boolean;onOpen?:(
    </div>:<div className="tk-mapempty"><span aria-hidden="true">◎</span><strong>Temukan transportasi di sekitar Anda</strong><small>{location?"Lokasi di luar jangkauan tampilan peta.":"Aktifkan lokasi untuk melihat peta 500 meter."}</small></div>}
 
    <div className="tk-mapactions"><button className="tk-primary" disabled={busy} onClick={locate}>{busy?"Mencari lokasi…":"Aktifkan GPS / Cari yang terdekat"}</button>{<button onClick={()=>setManual(v=>!v)}>Lokasi manual</button>}</div>
-   {<><p className="tk-muted">Koordinat dikirim ke server TransitKita dan penyedia OpenStreetMap/Overpass hanya saat pencarian. Jarak dihitung garis lurus, bukan jarak jalan kaki.</p>
+   {<><p className="tk-muted">Koordinat dikirim ke server TransitKita dan Overpass saat pencarian; tampilan peta memuat tile OpenStreetMap berdasarkan area lokasi. Hapus lokasi untuk menghentikan pencarian dan membersihkan tampilan. Jarak adalah garis lurus, bukan jarak jalan kaki.</p>
    {manual&&<form className="tk-manual" onSubmit={e=>{e.preventDefault();const a=Number(lat),b=Number(lon);if(lat&&lon&&Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a)<=85&&Math.abs(b)<=180)void search({lat:a,lon:b,accuracy:0});else setStatus("Koordinat tidak valid.");}}><label>Lintang<input required type="number" step="any" value={lat} onChange={e=>setLat(e.target.value)}/></label><label>Bujur<input required type="number" step="any" value={lon} onChange={e=>setLon(e.target.value)}/></label><button disabled={busy} className="tk-primary">Cari sekitar</button></form>}
+   {(location||busy)&&<button type="button" className="tk-clear-location" onClick={clearLocation}>Hapus lokasi</button>}
    {location&&<p className="tk-muted">{location.accuracy?"Akurasi GPS ±"+Math.round(location.accuracy)+" m":"Lokasi manual"} · Radius pencarian 500 m</p>}
    <p role="status" aria-live="polite">{status}</p>
    {location&&!busy&&<button className="tk-primary" style={{width:"calc(100% - 24px)",margin:"12px"}} onClick={()=>void search(location)}>Coba lagi / Muat ulang data sekitar</button>}{location&&location.accuracy>500&&<p className="tk-muted">Akurasi lokasi rendah; hasil radius 500 m mungkin tidak sesuai posisi Anda.</p>}

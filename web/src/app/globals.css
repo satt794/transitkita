@@ -451,3 +451,13 @@ a {
 .tk-station-suggestions button:hover,.tk-station-suggestions button:focus-visible{background:var(--tk-soft);outline:2px solid #0d9488;outline-offset:-2px;}
 .tk-station-suggestions small{color:var(--tk-muted);font-weight:400;font-size:11px;}
 .tk-station-suggestions p{padding:8px;}
+
+/* Skip offscreen home-section layout/paint without hiding interactive controls.
+   Intrinsic estimates reserve space until the real section has been laid out. */
+@supports (content-visibility:auto){
+ .tk-home-left>.tk-quick{content-visibility:auto;contain-intrinsic-size:auto 224px}
+ .tk-home-left>.tk-mode-section{content-visibility:auto;contain-intrinsic-size:auto 220px}
+ .tk-home-left>.tk-card:not(.tk-planner){content-visibility:auto;contain-intrinsic-size:auto 180px}
+}
+.tk-clear-location{display:block;min-height:44px;margin:8px 12px;padding:8px 12px;border:1px solid var(--tk-border);border-radius:10px;color:inherit;background:var(--tk-card);}
+.tk-clear-location:focus-visible{outline:2px solid #0d9488;outline-offset:2px}
