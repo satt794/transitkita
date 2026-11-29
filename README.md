@@ -248,17 +248,17 @@ CI juga mencakup pengujian GTFS asli, sumber jadwal operator, validasi snapshot,
 | Pemeriksaan | Hasil terakhir yang terdokumentasi |
 | --- | --- |
 | Backend dan integrasi API | [Lulus — a57268a](https://github.com/satt794/transitkita/actions/runs/46228473722) |
-| Browser functional regression | 35/35 lulus — a57268a |
+| Browser functional regression | 35/35 lulus — a57268a dan 9203497 |
 | GTFS standalone | [Lulus — 04e8b31](https://github.com/satt794/transitkita/actions/runs/46228036057) |
 | GTFS browser dan sumber rail | Lulus — a57268a |
 | MRT snapshot | 12 dari 13 stasiun memiliki jadwal sumber resmi; Bundaran HI belum tersedia |
 | Audit dependency | npm audit production: 0 temuan pada pengujian a57268a; audit backend lulus di workflow browser |
-| Lighthouse performance | 93 / 98 / 97; median 97; gate setiap run belum lulus |
+| Lighthouse performance | 70 / 97 / 97 pada 9203497; median 97; gate setiap run belum lulus |
 | Lighthouse accessibility | 96 / 96 / 96 |
 | Lighthouse best practices dan SEO | 100 / 100 / 100 masing-masing |
 | Production deployment | Frontend dan backend READY pada a57268a |
 
-Hasil [Browser QA terbaru](https://github.com/satt794/transitkita/actions/runs/46228473638) menunjukkan seluruh 35 tes fungsional lulus, tetapi workflow secara keseluruhan gagal karena satu pengukuran performance berada di bawah target 96. Pengukuran CI ini bukan pengujian perangkat fisik dan bukan jaminan performa setiap koneksi pengguna. Performa run pertama meningkat dari 80 pada [revisi sebelumnya](https://github.com/satt794/transitkita/actions/runs/46227629807) menjadi 93; penyebab kenaikan belum diisolasi secara eksperimen.
+Hasil [Browser QA terbaru](https://github.com/satt794/transitkita/actions/runs/46229010855) pada commit dokumentasi `9203497` menunjukkan seluruh 35 tes fungsional lulus, tetapi workflow secara keseluruhan gagal karena performance run pertama (70) di bawah target 96. Pada `a57268a`, [hasil sebelumnya](https://github.com/satt794/transitkita/actions/runs/46228473638) adalah 93/98/97. Pengukuran CI ini bukan pengujian perangkat fisik dan bukan jaminan performa setiap koneksi pengguna. Variasi hasil cold start menunjukkan performa belum konsisten; jangan menganggap satu kenaikan skor sebagai bukti perbaikan kausal.
 
 **Production:** [Frontend](https://transitkita-b9m4.vercel.app/) · [Backend health](https://transitkita-ebon.vercel.app/api/health).
 
@@ -308,6 +308,18 @@ Prioritas setelah V1 adalah menjaga stabilitas performa cold start, memperbarui 
 ## Kontribusi dan pemeliharaan
 
 Buat branch terpisah untuk perubahan, gunakan commit yang deskriptif, dan sertakan hasil pengujian pada pull request. Untuk melaporkan bug, catat langkah reproduksi, perangkat/browser, hasil aktual, dan hasil yang diharapkan. Jangan sertakan koordinat pribadi, token, atau data sensitif pada laporan.
+
+## Material AI assistance
+
+TransitKita dikembangkan dengan bantuan alat AI sebagai pendamping proses pengembangan. AI tidak digunakan sebagai layanan inferensi pada aplikasi production; pencarian rute dan jadwal menggunakan logika program serta sumber data transportasi.
+
+| Alat | Penggunaan yang diungkapkan |
+| --- | --- |
+| **ChatGPT (OpenAI)** | Brainstorming, perancangan UI/UX, pengembangan dan refactoring frontend/backend, integrasi API dan data, debugging, penambahan tes regresi, analisis hasil CI, audit teknis, bantuan deployment GitHub/Vercel, serta penyusunan dan revisi dokumentasi/proposal. |
+| Claude (Anthropic) | Menurut disclosure proposal tim: review repository, drafting proposal, bantuan pengembangan dan debugging. |
+| Gemini (Google) | Menurut disclosure proposal tim: ideasi dan brainstorming. |
+
+Perubahan yang dibantu AI dapat ditelusuri melalui commit GitHub, GitHub Actions dan deployment Vercel. Hasil pengujian hanya diklaim sesuai bukti yang tersedia; kelulusan CI tidak membuktikan seluruh data operator akurat atau seluruh perangkat telah diuji. Tim bertanggung jawab melakukan review manusia, memvalidasi kontribusi masing-masing anggota, memeriksa hak penggunaan data pihak ketiga, dan menyetujui materi sebelum submission. Disclosure ini tidak mengubah pembagian peran yang disepakati tim.
 
 ## Atribusi dan lisensi
 
