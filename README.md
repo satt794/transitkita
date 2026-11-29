@@ -9,6 +9,7 @@
     <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white" />
     <img alt="Release" src="https://img.shields.io/badge/Release-V1%20candidate-64748b" />
   </p>
+  <p><a href="https://transitkita-b9m4.vercel.app/"><strong>Live demo</strong></a> · <a href="https://transitkita-ebon.vercel.app/docs">API documentation</a> · <a href="https://github.com/satt794/transitkita/actions">CI results</a></p>
   <p><a href="#fitur-utama">Fitur</a> · <a href="#arsitektur">Arsitektur</a> · <a href="#menjalankan-secara-lokal">Instalasi</a> · <a href="#dokumentasi-api">API</a> · <a href="#pengujian-dan-status-rilis">Quality assurance</a> · <a href="#deployment">Deployment</a></p>
 </div>
 
@@ -37,7 +38,7 @@ TransitKita adalah proyek independen, bukan aplikasi resmi operator transportasi
 | Transjakarta | Direktori rute, pencarian halte, pencarian bus langsung dan alternatif perpindahan berdasarkan topologi GTFS. |
 | MRT Jakarta | Panduan operasi serta jadwal Ratangga pertama dan terakhir dari snapshot operator; 12 stasiun terverifikasi dan Bundaran HI ditandai belum tersedia. |
 | LRT Jabodebek | Jadwal dari sumber operator, pilihan stasiun dan informasi tarif. |
-| Transportasi sekitar | GPS atau koordinat manual, pencarian stasiun/halte/patokan dalam radius 500 meter, peta lokasi dan tautan navigasi. |
+| Transportasi sekitar | GPS atau koordinat manual, pencarian stasiun/halte/patokan dalam radius 500 meter, peta lokasi, tautan navigasi, pembatalan pencarian dan penghapusan lokasi dari tampilan. |
 | Tarif & saldo | Estimasi biaya, pencatatan saldo awal, perjalanan, top up, koreksi, dan kalkulator pulang-pergi. Tidak membaca kartu melalui NFC. |
 | Pengalaman pengguna | Jam WIB dengan detik, indikator pola jam sibuk, preferensi tema, riwayat perjalanan lokal, dan dukungan halaman offline. |
 
@@ -111,7 +112,7 @@ transitkita/
 
 ### Prasyarat
 
-Gunakan **Node.js 22**, npm, **Python 3.12**, dan Git agar lingkungan sesuai dengan pengujian CI. Repository ini bersifat privat; pastikan akun GitHub memiliki akses.
+Gunakan **Node.js 22**, npm, **Python 3.12**, dan Git agar lingkungan sesuai dengan pengujian CI. Jika repository masih dibatasi, gunakan akun GitHub yang telah diberi akses.
 
 ```bash
 git clone https://github.com/satt794/transitkita.git
@@ -242,21 +243,22 @@ npx playwright test qa/browser.spec.ts --workers=1
 
 CI juga mencakup pengujian GTFS asli, sumber jadwal operator, validasi snapshot, dan tiga pengukuran Lighthouse dengan target minimal 96 pada setiap kategori dan setiap run. Lihat [workflow repository](.github/workflows/) untuk detail perintah dan environment yang dipakai.
 
-### Status V1 pada migrasi — 29 November 2026
+### Status V1 — 29 November 2026
 
 | Pemeriksaan | Hasil terakhir yang terdokumentasi |
 | --- | --- |
-| Backend unit tests | 33/33 lulus |
-| Browser functional regression | 31/31 lulus |
-| GTFS dan integrasi browser | Lulus |
-| MRT snapshot dan production packaging | Lulus; 12 terverifikasi, Bundaran HI belum tersedia |
-| Audit dependency | Tidak ada kerentanan yang terdeteksi pada pengujian terkait |
-| Lighthouse performance | 75, 98, 98 — belum memenuhi gate setiap run |
-| Lighthouse accessibility / best practices / SEO | 96 / 100 / 100 pada tiga run |
-| Migrasi source | 124 file asli identik; ditambah snapshot MRT menjadi 125 file sebelum revisi dokumentasi |
-| Production deployment | Frontend dan backend READY; smoke test HTTP berhasil pada 29 November 2026. |
+| Backend dan integrasi API | [Lulus — a57268a](https://github.com/satt794/transitkita/actions/runs/46228473722) |
+| Browser functional regression | 35/35 lulus — a57268a |
+| GTFS standalone | [Lulus — 04e8b31](https://github.com/satt794/transitkita/actions/runs/46228036057) |
+| GTFS browser dan sumber rail | Lulus — a57268a |
+| MRT snapshot | 12 dari 13 stasiun memiliki jadwal sumber resmi; Bundaran HI belum tersedia |
+| Audit dependency | npm audit production: 0 temuan pada pengujian a57268a; audit backend lulus di workflow browser |
+| Lighthouse performance | 93 / 98 / 97; median 97; gate setiap run belum lulus |
+| Lighthouse accessibility | 96 / 96 / 96 |
+| Lighthouse best practices dan SEO | 100 / 100 / 100 masing-masing |
+| Production deployment | Frontend dan backend READY pada a57268a |
 
-Bukti CI sebelum migrasi: [Backend QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827885) · [Browser & rail QA](https://github.com/satt794/bekasi-transit-hub/actions/runs/46224827899). Hasil tersebut berlaku pada source yang diuji, bukan jaminan hasil build atau performa production baru. Pada 29 November 2026, smoke test production pada commit `1537913` mengonfirmasi halaman utama, proxy health, jadwal KRL Bekasi (Comuline, non-stale), pencarian halte GTFS, jadwal 18 stasiun LRT, dan snapshot MRT 13 identitas (12 terverifikasi). CI setelah revisi `9c5635e`: [backend dan GTFS lulus](https://github.com/satt794/transitkita/actions/runs/46227629801), [33/33 browser regression lulus; gate Lighthouse belum lulus](https://github.com/satt794/transitkita/actions/runs/46227629807) (performance 80/96/97, accessibility 96/96/96, best practices dan SEO 100/100/100). [GTFS standalone lulus](https://github.com/satt794/transitkita/actions/runs/46228036057) setelah perbaikan `04e8b31`. Angka tersebut berasal dari CI, bukan pengukuran browser fisik production.
+Hasil [Browser QA terbaru](https://github.com/satt794/transitkita/actions/runs/46228473638) menunjukkan seluruh 35 tes fungsional lulus, tetapi workflow secara keseluruhan gagal karena satu pengukuran performance berada di bawah target 96. Pengukuran CI ini bukan pengujian perangkat fisik dan bukan jaminan performa setiap koneksi pengguna. Performa run pertama meningkat dari 80 pada [revisi sebelumnya](https://github.com/satt794/transitkita/actions/runs/46227629807) menjadi 93; penyebab kenaikan belum diisolasi secara eksperimen.
 
 **Production:** [Frontend](https://transitkita-b9m4.vercel.app/) · [Backend health](https://transitkita-ebon.vercel.app/api/health).
 
@@ -266,7 +268,8 @@ Deploy monorepo sebagai **dua project Vercel terpisah** dari branch `main`.
 
 | Pengaturan | Backend | Frontend |
 | --- | --- | --- |
-| Project | `transitkita-api` | `transitkita` |
+| Project production | `transitkita` | `transitkita-b9m4` |
+| Domain production | `transitkita-ebon.vercel.app` | `transitkita-b9m4.vercel.app` |
 | Root directory | `backend` | `web` |
 | Framework | FastAPI / Python | Next.js |
 | Node.js | Tidak diperlukan untuk runtime Python | 22.x |
@@ -282,6 +285,8 @@ Urutan deployment:
 5. Verifikasi halaman utama, proxy `/api/health`, snapshot `/mrt-schedule.json`, dan fungsi utama melalui browser desktop/mobile.
 
 Gunakan akses GitHub dan Vercel yang sah. Jangan menyimpan token di source code, mematikan proteksi keamanan tanpa alasan, atau menganggap deployment berstatus READY sebagai pengganti pengujian fungsi.
+
+Push perubahan ke branch `main` memicu build otomatis pada project Vercel yang terhubung. Periksa status kedua deployment, health API dan hasil CI; perubahan kode tidak perlu diunggah manual. READY tidak berarti semua gate QA telah lulus.
 
 ## Batasan V1, privasi, dan keamanan
 
@@ -308,7 +313,7 @@ Buat branch terpisah untuk perubahan, gunakan commit yang deskriptif, dan sertak
 
 TransitKita menggunakan informasi publik dari penyedia transportasi dan data peta OpenStreetMap. Logo dan merek operator tetap milik masing-masing pemegang hak. Penggunaan dan redistribusi data pihak ketiga mengikuti ketentuan penyedia masing-masing.
 
-Repository ini belum menyertakan file lisensi sumber terbuka. Akses maupun redistribusi source code memerlukan izin pemilik proyek.
+Repository ini belum menyertakan file lisensi sumber terbuka. Repository yang dapat dilihat publik tidak otomatis memberikan izin untuk memodifikasi atau meredistribusi source code. Hak data, merek, dan logo pihak ketiga tetap mengikuti ketentuan penyedia masing-masing. Sebelum mempublikasikan repository, tinjau riwayat Git untuk kredensial dan izin redistribusi aset/data.
 
 ---
 

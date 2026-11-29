@@ -2,6 +2,8 @@
 
 Antarmuka mobile-first TransitKita untuk informasi KRL, Transjakarta, MRT dan LRT, perencanaan perjalanan, pencarian lokasi transportasi, estimasi tarif, dan pencatatan saldo manual.
 
+[Live demo](https://transitkita-b9m4.vercel.app/) · [Backend API](https://transitkita-ebon.vercel.app/docs) · [CI](https://github.com/satt794/transitkita/actions)
+
 Dokumentasi arsitektur, sumber data, batasan V1, dan status QA: [README utama](../README.md).
 
 ## Menjalankan frontend
@@ -59,4 +61,8 @@ Import repository ke Vercel dengan root directory `web`, framework Next.js, Node
 
 Periksa halaman utama, endpoint proxy `/api/health`, dan `/mrt-schedule.json`. Snapshot MRT V1 menampilkan jadwal pertama/terakhir dari 12 stasiun terverifikasi; Bundaran HI ditandai belum tersedia, tanpa jadwal buatan.
 
-GPS memerlukan izin browser dan secure context (HTTPS atau localhost). Pencatatan saldo tidak menggunakan NFC; data pencatatan tersimpan secara lokal pada browser.
+GPS memerlukan izin browser dan secure context (HTTPS atau localhost). Tombol Hapus lokasi membatalkan permintaan aktif dan membersihkan lokasi dari tampilan, bukan catatan pihak ketiga. Endpoint lokasi menolak POST browser lintas situs; proteksi ini bukan rate limiting terdistribusi.
+
+Push ke `main` memicu deployment otomatis pada Vercel yang terhubung. Pada commit `a57268a`, 35 tes fungsional lulus dan performance Lighthouse 93/98/97; gate 96 pada setiap run masih belum lulus. Lihat README utama untuk status rilis.
+
+ Pencatatan saldo tidak menggunakan NFC; data pencatatan tersimpan secara lokal pada browser.
